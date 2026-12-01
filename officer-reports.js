@@ -135,6 +135,7 @@ function mount(app, { pool, wrap, requireAuth, cleanText }) {
     if (status === "Returned" && !text) return res.status(400).json({ error: "Explain what the officer should revise." });
     const report = await getReport(req.user, req.params.id);
     if (!report) return res.status(404).json({ error: "Report not found." });
+    if (report.status !== "Pending") return res.status(400).json({ error: "This report was already decided." });
 
     if (text) await addFeedback(report, req.user, text);
     const { rows } = await pool.query(
